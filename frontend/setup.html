@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Setup WSL2 Ubuntu Backend</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="logo">&gt;_</div>
+        <div>
+          <h1>WSL2 Ubuntu Setup</h1>
+          <p class="subtitle">
+            Run Flask in WSL2 and open the frontend in Windows Chrome
+          </p>
+        </div>
+      </header>
+
+      <main class="main">
+        <section class="panel">
+          <h2>Before you start</h2>
+          <ol class="setup-steps">
+            <li>Open <strong>Ubuntu (WSL)</strong> terminal on Windows 11.</li>
+            <li>
+              Go to your backend folder:<br /><code
+                >cd "/mnt/c/Users/salik/OneDrive/Desktop/OS
+                Project/backend"</code
+              >
+            </li>
+            <li>
+              Install dependencies:<br /><code
+                >pip install -r requirements.txt</code
+              >
+            </li>
+            <li>Start Flask backend:<br /><code>python3 app.py</code></li>
+            <li>In Windows Chrome open <code>frontend/index.html</code>.</li>
+          </ol>
+        </section>
+
+        <section class="panel">
+          <h2>Verify backend</h2>
+          <p class="hint">
+            Once Flask is running in WSL2, check this endpoint in browser:
+          </p>
+          <pre class="output-display" style="min-height: auto">
+http://localhost:5000/health</pre
+          >
+          <p class="hint">
+            You should see JSON including
+            <code>"backend": "wsl2-ubuntu-subprocess"</code>.
+          </p>
+        </section>
+
+        <p><a href="index.html">← Back to command tool</a></p>
+      </main>
+    </div>
+  </body>
+</html>

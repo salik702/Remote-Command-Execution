@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Command Line Learning Tool</title>
+    <style>
+      :root {
+        --bg: #020403;
+        --panel: rgba(7, 15, 10, 0.92);
+        --panel-2: rgba(10, 22, 14, 0.95);
+        --panel-3: rgba(3, 8, 5, 0.9);
+        --text: #8cff9a;
+        --muted: #58b665;
+        --edge: rgba(72, 177, 92, 0.25);
+        --edge-strong: #39d35c;
+        --accent: #7cf8a3;
+        --shadow: rgba(0, 0, 0, 0.55);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(
+            circle at top,
+            rgba(18, 66, 31, 0.35),
+            transparent 35%
+          ),
+          radial-gradient(
+            circle at bottom right,
+            rgba(20, 80, 38, 0.18),
+            transparent 30%
+          ),
+          var(--bg);
+        color: var(--text);
+        font-family: Consolas, 'Courier New', monospace;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+      }
+
+      .app {
+        width: min(100%, 980px);
+        border: 1px solid var(--edge);
+        background: linear-gradient(
+          180deg,
+          rgba(9, 20, 12, 0.98),
+          rgba(2, 6, 4, 0.98)
+        );
+        box-shadow:
+          0 24px 60px var(--shadow),
+          inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        padding: 18px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .app::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          rgba(124, 248, 163, 0.08),
+          transparent 35%,
+          transparent 65%,
+          rgba(124, 248, 163, 0.04)
+        );
+        pointer-events: none;
+      }
+
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      .terminal-input {
+        flex: 1;
+        background: var(--panel-3);
+        color: var(--text);
+        border: 1px solid var(--edge);
+        padding: 15px 14px;
+        font: inherit;
+        outline: none;
+        border-radius: 12px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      }
+
+      .terminal-input:focus {
+        border-color: var(--edge-strong);
+        box-shadow:
+          0 0 0 1px rgba(57, 211, 92, 0.2),
+          0 0 28px rgba(57, 211, 92, 0.12);
+      }
+
+      .run-btn {
+        border: 1px solid rgba(57, 211, 92, 0.55);
+        background: linear-gradient(180deg, #0d2714, #07130b);
+        color: var(--text);
+        padding: 0 18px;
+        font: inherit;
+        cursor: pointer;
+        min-width: 104px;
+        min-height: 48px;
+        border-radius: 12px;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          border-color 0.15s ease;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      }
+
+      .run-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+
+      .run-btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--edge-strong);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(124, 255, 138, 0.2);
+        border-top-color: var(--text);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        align-self: center;
+        display: none;
+      }
+
+      .spinner.is-visible {
+        display: inline-block;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .panel {
+        margin-top: 14px;
+        border: 1px solid var(--edge);
+        background: linear-gradient(180deg, var(--panel), var(--panel-2));
+        padding: 14px;
+        border-radius: 16px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .label {
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 8px;
+      }
+
+      .suggestions {
+        margin-top: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .suggestion-label {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .suggestion {
+        border: 1px solid rgba(124, 248, 163, 0.16);
+        background: rgba(5, 14, 8, 0.95);
+        color: var(--text);
+        padding: 9px 12px;
+        border-radius: 999px;
+        font: inherit;
+        cursor: pointer;
+        transition:
+          transform 0.15s ease,
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .suggestion:hover {
+        transform: translateY(-1px);
+        border-color: var(--edge-strong);
+        background: rgba(10, 25, 15, 0.96);
+      }
+
+      .suggestion.secondary {
+        color: #bfffc8;
+      }
+
+      #output {
+        min-height: 160px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 0;
+        color: var(--text);
+      }
+
+      #explanation {
+        min-height: 24px;
+        margin: 0;
+        color: #99d89f;
+      }
+
+      .history-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      .history-item {
+        width: 100%;
+        text-align: left;
+        border: 1px solid var(--edge);
+        background: linear-gradient(
+          180deg,
+          rgba(11, 26, 16, 0.95),
+          rgba(5, 14, 8, 0.95)
+        );
+        color: var(--text);
+        padding: 10px 12px;
+        font: inherit;
+        cursor: pointer;
+        border-radius: 12px;
+        transition:
+          transform 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .history-item:hover {
+        border-color: var(--edge-strong);
+        transform: translateY(-1px);
+      }
+
+      .history-empty {
+        color: var(--muted);
+        padding: 6px 2px;
+      }
+
+      @media (max-width: 640px) {
+        .row {
+          flex-direction: column;
+        }
+
+        .run-btn {
+          width: 100%;
+          min-height: 46px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <div class="row">
+        <input
+          id="commandInput"
+          class="terminal-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Type a Linux command"
+        />
+        <button id="runBtn" class="run-btn" type="button">Run</button>
+        <span id="spinner" class="spinner" aria-hidden="true"></span>
+      </div>
+
+      <div class="suggestion-label">Suggestions</div>
+      <div
+        id="suggestions"
+        class="suggestions"
+        aria-label="Command suggestions"
+      ></div>
+
+      <section class="panel">
+        <div class="label">Output</div>
+        <pre id="output"></pre>
+      </section>
+
+      <section class="panel">
+        <div class="label">Explanation</div>
+        <p id="explanation"></p>
+      </section>
+
+      <section class="panel">
+        <div class="label">History</div>
+        <ul id="historyList" class="history-list">
+          <li class="history-empty">No commands yet.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      const API_BASE = 'http://localhost:5000';
+      const MAX_HISTORY = 10;
+      const COMMAND_EXPLANATIONS = {
+        ls: 'Lists files and folders in the current directory.',
+        pwd: 'Prints the current working directory path.',
+        mkdir: 'Creates one or more new folders.',
+        cat: 'Displays file contents in the terminal.',
+        echo: 'Prints text or variables back to the terminal.',
+        whoami: 'Shows the current logged-in user name.',
+        date: 'Displays the current date and time.',
+      };
+
+      const commandInput = document.getElementById('commandInput');
+      const runBtn = document.getElementById('runBtn');
+      const spinner = document.getElementById('spinner');
+      const suggestions = document.getElementById('suggestions');
+      const output = document.getElementById('output');
+      const explanation = document.getElementById('explanation');
+      const historyList = document.getElementById('historyList');
+
+      const history = [];
+      const suggestionItems = [
+        { command: 'pwd', label: 'pwd' },
+        { command: 'ls', label: 'ls' },
+        { command: 'ls -la', label: 'ls -la' },
+        { command: 'whoami', label: 'whoami' },
+        { command: 'date', label: 'date' },
+        { command: 'mkdir demo', label: 'mkdir demo' },
+        { command: 'echo hello', label: 'echo hello' },
+        { command: 'cat file.txt', label: 'cat file.txt' },
+      ];
+
+      function getExplanation(command) {
+        const baseCommand = command.trim().split(/\s+/)[0].toLowerCase();
+        return COMMAND_EXPLANATIONS[baseCommand] || '';
+      }
+
+      function setLoading(isLoading) {
+        runBtn.disabled = isLoading;
+        commandInput.disabled = isLoading;
+        spinner.classList.toggle('is-visible', isLoading);
+      }
+
+      function setOutput(text) {
+        output.textContent = text && text.trim() ? text : '';
+      }
+
+      function setExplanation(text) {
+        explanation.textContent = text && text.trim() ? text : '';
+      }
+
+      function addHistory(command) {
+        history.unshift(command);
+        if (history.length > MAX_HISTORY) {
+          history.length = MAX_HISTORY;
+        }
+        renderHistory();
+      }
+
+      function renderSuggestions() {
+        if (!suggestions) {
+          return;
+        }
+
+        suggestions.innerHTML = '';
+
+        suggestionItems.forEach((item, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `suggestion${index >= 4 ? ' secondary' : ''}`;
+          button.textContent = item.label;
+          button.addEventListener('click', () => {
+            commandInput.value = item.command;
+            runCommand(item.command);
+          });
+          suggestions.appendChild(button);
+        });
+      }
+
+      function renderHistory() {
+        historyList.innerHTML = '';
+
+        if (history.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'history-empty';
+          empty.textContent = 'No commands yet.';
+          historyList.appendChild(empty);
+          return;
+        }
+
+        history.forEach((command) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'history-item';
+          item.textContent = command;
+          item.addEventListener('click', () => {
+            commandInput.value = command;
+            runCommand(command);
+          });
+          historyList.appendChild(item);
+        });
+      }
+
+      async function runCommand(overrideCommand) {
+        const command = (overrideCommand ?? commandInput.value).trim();
+
+        if (!command) {
+          return;
+        }
+
+        commandInput.value = command;
+        setLoading(true);
+        setOutput('...');
+        setExplanation('');
+
+        try {
+          const response = await fetch(`${API_BASE}/execute`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ command }),
+          });
+
+          const data = await response.json();
+          const stdout = data.output ? data.output.trimEnd() : '';
+          const stderr = data.error ? data.error.trimEnd() : '';
+          const combined = [stdout, stderr].filter(Boolean).join('\n');
+          const explanationText = data.explanation || getExplanation(command);
+
+          setOutput(combined || '(no output)');
+          setExplanation(explanationText);
+          addHistory(command);
+        } catch (error) {
+          setOutput(`Network error: ${error.message}`);
+          setExplanation(getExplanation(command));
+          addHistory(command);
+        } finally {
+          setLoading(false);
+          commandInput.focus();
+        }
+      }
+
+      runBtn.addEventListener('click', () => runCommand());
+      commandInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          runCommand();
+        }
+      });
+
+      renderHistory();
+      renderSuggestions();
+      commandInput.focus();
+    </script>
+  </body>
+</html>

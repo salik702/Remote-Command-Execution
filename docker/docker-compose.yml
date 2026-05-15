@@ -1,0 +1,18 @@
+services:
+  ubuntu-shell:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: linux-learn-ubuntu:latest
+    container_name: linux-learn-ubuntu
+    network_mode: none
+    mem_limit: 128m
+    cpus: 0.5
+    read_only: false
+    tmpfs:
+      - /tmp
+    volumes:
+      - learn-workspace:/tmp/linux-learn-workspace
+
+volumes:
+  learn-workspace:
