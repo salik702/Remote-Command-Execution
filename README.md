@@ -1,3 +1,7 @@
+
+
+
+
 <div align="center">
 
 <!-- Animated Banner -->
@@ -29,6 +33,8 @@
 </div>
 
 <img src="https://raw.githubusercontent.com/andreasbm/readme/master/assets/lines/fire.png" width="100%"/>
+
+https://github.com/user-attachments/assets/49860bf6-e396-4d8c-bb72-68742a240000
 
 ## `> SYSTEM.INIT — WHAT IS THIS PROJECT?`
 
